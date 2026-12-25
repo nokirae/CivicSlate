@@ -1,0 +1,1741 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CivicSlate — Local Experiment</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #182026;
+      --muted: #5c6b78;
+      --border: #dce2e8;
+      --accent: #1d5fd1;
+      --accent-hover: #174da8;
+      --accent-soft: #e9f1fe;
+      --ok-bg: #e7f6ec;
+      --ok-text: #156235;
+      --ok-border: #b6e2c4;
+      --warn-bg: #fff5e5;
+      --warn-text: #8a4b08;
+      --warn-border: #f5d399;
+      --err-bg: #fdecec;
+      --err-text: #8d1f1f;
+      --err-border: #f3c1c1;
+      --badge-bg: #eef1f4;
+      --badge-text: #45525e;
+      --radius: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1419;
+        --card: #182028;
+        --text: #edf2f7;
+        --muted: #9aa8b6;
+        --border: #2a3642;
+        --accent: #4c8dff;
+        --accent-hover: #3b7be8;
+        --accent-soft: #1a2d4a;
+        --ok-bg: #132c1d;
+        --ok-text: #7be0a0;
+        --ok-border: #235536;
+        --warn-bg: #312512;
+        --warn-text: #f5c372;
+        --warn-border: #61471d;
+        --err-bg: #331919;
+        --err-text: #f59c9c;
+        --err-border: #622b2b;
+        --badge-bg: #222d38;
+        --badge-text: #b7c4d1;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 740px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .mode-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--border);
+    }
+
+    .source-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px;
+    }
+
+    @media (max-width: 560px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .tab-btn {
+      padding: 9px 10px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--badge-bg);
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    h2 { font-size: 1.02rem; }
+    h3 { font-size: 0.92rem; margin: 12px 0 6px; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.93rem;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus, select:focus {
+      outline: 2px solid var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .decision-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .decision-title {
+      font-size: 1.16rem;
+      margin-bottom: 6px;
+    }
+
+    .decision-summary {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .decision-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      align-items: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pill-ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    .pill-warn {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .pill-err {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid var(--err-border);
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    @media (max-width: 480px) {
+      .choices { grid-template-columns: 1fr; }
+    }
+
+    .choice-btn {
+      padding: 11px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .choice-btn:hover { border-color: var(--accent); }
+
+    .choice-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .custom-wrap { margin-bottom: 14px; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); }
+
+    .btn-small {
+      padding: 7px 11px;
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    .link-btn {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--card);
+    }
+    .link-btn:hover { border-color: var(--accent); }
+
+    .notice {
+      padding: 11px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      margin-top: 12px;
+    }
+
+    .notice-ok { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .notice-warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+    .notice-err { background: var(--err-bg); color: var(--err-text); border-color: var(--err-border); }
+
+    .hidden { display: none !important; }
+
+    .receipt-grid {
+      display: grid;
+      gap: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+
+    .receipt-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .receipt-label { color: var(--muted); }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      word-break: break-all;
+    }
+
+    .doc-text {
+      white-space: pre-wrap;
+      margin: 0 0 12px;
+      font-size: 0.93rem;
+    }
+
+    .list-stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .list-row {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+    }
+
+    .list-row-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .thesis-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .support-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .support-btn.supported {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .qr-preview {
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      display: inline-block;
+    }
+    .qr-preview img {
+      display: block;
+      width: 168px;
+      height: 168px;
+      image-rendering: pixelated;
+    }
+
+    .hint {
+      margin: 10px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .divider {
+      margin: 12px 0 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .muted { color: var(--muted); }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">CivicSlate</div>
+      <span class="mode-badge">Experimental · ZKP stub · No PII/KYC</span>
+    </header>
+
+    <!-- Shared proposal selector -->
+    <section class="card" aria-label="Proposal selection">
+      <div id="proposalSelectWrap" class="hidden">
+        <label for="proposalSelect">Select proposal</label>
+        <div class="row">
+          <select id="proposalSelect"></select>
+          <button type="button" class="btn btn-secondary btn-small" id="refreshBtn">Refresh</button>
+        </div>
+        <div class="divider">Or enter a proposal UUID manually:</div>
+      </div>
+
+      <label for="proposalIdInput">Proposal ID (UUID)</label>
+      <div class="row">
+        <input id="proposalIdInput" type="text" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" spellcheck="false">
+        <button type="button" class="btn btn-secondary btn-small" id="loadManualBtn">Load</button>
+      </div>
+
+      <div class="decision-box">
+        <h1 class="decision-title" id="decisionTitle">Select a proposal</h1>
+        <p class="decision-summary" id="decisionSummary">The short summary appears after selecting a proposal or entering its UUID.</p>
+        <div class="decision-meta">
+          <span class="status-pill" id="decisionStatus">None selected</span>
+          <span id="decisionDeadline"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation tabs -->
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="vote">Voting</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="docs">Documents</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="discussion">Discussion</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="audit">Audit</button>
+    </nav>
+
+    <!-- Tab 1: Voting -->
+    <main id="tab-vote" role="tabpanel">
+      <section class="card" aria-label="Cast ballot">
+        <h2>Choice</h2>
+        <div class="choices" role="group" aria-label="Ballot options">
+          <button type="button" class="choice-btn active" data-choice="YES">YES</button>
+          <button type="button" class="choice-btn" data-choice="NO">NO</button>
+          <button type="button" class="choice-btn" data-choice="ABSTAIN">ABSTAIN</button>
+        </div>
+
+        <div class="custom-wrap">
+          <label for="customChoiceInput">Custom choice (optional)</label>
+          <input id="customChoiceInput" type="text" placeholder="Leave blank to use the selected button above" autocomplete="off">
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="voteBtn">Submit ballot</button>
+          <button type="button" class="btn btn-secondary" id="revoteBtn" disabled>Revote (next sequence)</button>
+        </div>
+
+        <p class="hint" id="revoteHint">
+          This browser generates a random demo nullifier and dummy hex proof stored in localStorage. Real ZKP and voter identity verification are not implemented.
+        </p>
+
+        <div id="feedbackBox" class="notice hidden" role="status" aria-live="polite"></div>
+
+        <div id="pendingBox" class="notice notice-warn hidden" role="alert">
+          <div id="pendingMessage"></div>
+          <div class="actions" style="margin-top:10px;">
+            <button type="button" class="btn btn-primary btn-small" id="retryBtn">Retry now</button>
+            <button type="button" class="btn btn-secondary btn-small" id="cancelPendingBtn">Discard pending</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Local ballot receipt">
+        <h2>Local ballot receipt</h2>
+        <div id="receiptEmpty" class="hint" style="margin-top:0;">
+          No ballot receipt is saved on this device for the selected proposal.
+        </div>
+        <div id="receiptContent" class="hidden">
+          <div class="receipt-grid">
+            <div class="receipt-item">
+              <span class="receipt-label">Proposal</span>
+              <span class="mono" id="rProposalId"></span>
+            </div>
+            <div class="receipt-item">
+              <span class="receipt-label">Choice</span>
+              <strong id="rChoice"></strong>
+            </div>
+            <div class="receipt-item">
+              <span class="receipt-label">Sequence number</span>
+              <span id="rSequence"></span>
+            </div>
+            <div class="receipt-item">
+              <span class="receipt-label">Receipt hash (receipt_hash)</span>
+              <span class="mono" id="rHash"></span>
+            </div>
+          </div>
+          <div class="actions" style="margin-top:0;">
+            <button type="button" class="btn btn-secondary btn-small" id="copyReceiptBtn">Copy receipt</button>
+            <button type="button" class="btn btn-secondary btn-small" id="goVerifyBtn">Check in Audit tab</button>
+            <span class="hint" id="copyStatus" style="margin:6px 0 0;"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Tab 2: Documents & Charters -->
+    <section id="tab-docs" class="hidden" role="tabpanel" aria-label="Documents and charters">
+      <div class="card">
+        <div class="card-head">
+          <h2>Read-only charters &amp; rules</h2>
+          <span class="source-badge">GET /v1/documents · SHA-256 of UTF-8 body</span>
+        </div>
+        <div class="row" style="margin-bottom:10px;">
+          <select id="charterSelect" aria-label="Select charter document"></select>
+          <select id="charterVersionSelect" aria-label="Select document version" style="max-width:140px;"></select>
+          <button type="button" class="btn btn-secondary btn-small" id="refreshChartersBtn">Refresh</button>
+        </div>
+        <div id="charterVerifyStatus" class="notice hidden" role="status" aria-live="polite"></div>
+        <h3>Text</h3>
+        <p class="doc-text" id="charterBody">Loading read-only documents...</p>
+        <div class="hint" style="margin-top:0;" id="charterMeta"></div>
+        <div class="mono muted" style="margin-top:6px;" id="charterDigest"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Proposal text</h2>
+          <span class="source-badge" id="docsSourceBadge">Source: demo</span>
+        </div>
+        <p class="doc-text" id="docFullText"></p>
+        <h3>Note</h3>
+        <p class="doc-text muted" id="docExplanatoryNote"></p>
+        <h3>Attachments</h3>
+        <div class="list-stack" id="docAttachments"></div>
+        <h3>Revisions</h3>
+        <div class="list-stack" id="docVersions"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Discussion -->
+    <section id="tab-discussion" class="hidden" role="tabpanel" aria-label="Discussion">
+      <div class="card">
+        <div class="card-head">
+          <h2>Summary</h2>
+          <span class="source-badge" id="discSourceBadge">Source: demo</span>
+        </div>
+        <p class="doc-text" id="discSummary" style="margin-bottom:0;"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Arguments &amp; questions</h2>
+          <span class="hint" style="margin:0;" id="discCountersSummary"></span>
+        </div>
+        <div class="list-stack" id="discList"></div>
+        <p class="hint">
+          Support toggles are stored only in browser localStorage. There is no server-side discussion table yet.
+        </p>
+      </div>
+    </section>
+
+    <!-- Tab 4: Audit -->
+    <section id="tab-audit" class="hidden" role="tabpanel" aria-label="Audit and receipt verification">
+      <div class="card">
+        <div class="card-head">
+          <h2>Receipt verification (receipt_hash)</h2>
+          <span class="source-badge">Local Web Crypto SHA-256 Merkle check</span>
+        </div>
+        <label for="verifyHashInput">Receipt hash</label>
+        <div class="row">
+          <input id="verifyHashInput" type="text" placeholder="64-character hex receipt_hash" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn btn-primary btn-small" id="verifyReceiptBtn">Verify</button>
+        </div>
+        <div id="verifyResult" class="notice hidden" role="status" aria-live="polite"></div>
+        <p class="hint">
+          The browser recomputes the Merkle path locally from the returned leaf hash to the snapshot root using SHA-256.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Published AuditSnapshot records</h2>
+          <button type="button" class="btn btn-secondary btn-small" id="refreshAuditBtn">Refresh</button>
+        </div>
+        <div class="list-stack" id="snapshotsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Budget / treasury placeholder</h2>
+          <span class="source-badge" id="treasurySourceBadge">Source: placeholder</span>
+        </div>
+        <div class="list-stack" id="treasuryList"></div>
+      </div>
+    </section>
+
+    <footer>
+      Runs locally with no external fonts, scripts, trackers, or CDNs.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      const STATUS_LABELS = {
+        DRAFT: "Draft",
+        DEBATING: "Debating",
+        VOTING: "Voting open",
+        TALLIED: "Tallied (closed)"
+      };
+      const THESIS_LABELS = {
+        PRO: { text: "Pro", cls: "pill-ok" },
+        CON: { text: "Con", cls: "pill-err" },
+        QUESTION: { text: "Question", cls: "pill-warn" }
+      };
+
+      const el = {
+        tabBtns: Array.from(document.querySelectorAll(".tab-btn")),
+        tabPanels: {
+          vote: document.getElementById("tab-vote"),
+          docs: document.getElementById("tab-docs"),
+          discussion: document.getElementById("tab-discussion"),
+          audit: document.getElementById("tab-audit")
+        },
+        proposalSelectWrap: document.getElementById("proposalSelectWrap"),
+        proposalSelect: document.getElementById("proposalSelect"),
+        refreshBtn: document.getElementById("refreshBtn"),
+        proposalIdInput: document.getElementById("proposalIdInput"),
+        loadManualBtn: document.getElementById("loadManualBtn"),
+        decisionTitle: document.getElementById("decisionTitle"),
+        decisionSummary: document.getElementById("decisionSummary"),
+        decisionStatus: document.getElementById("decisionStatus"),
+        decisionDeadline: document.getElementById("decisionDeadline"),
+        choiceBtns: Array.from(document.querySelectorAll(".choice-btn")),
+        customChoiceInput: document.getElementById("customChoiceInput"),
+        voteBtn: document.getElementById("voteBtn"),
+        revoteBtn: document.getElementById("revoteBtn"),
+        revoteHint: document.getElementById("revoteHint"),
+        feedbackBox: document.getElementById("feedbackBox"),
+        pendingBox: document.getElementById("pendingBox"),
+        pendingMessage: document.getElementById("pendingMessage"),
+        retryBtn: document.getElementById("retryBtn"),
+        cancelPendingBtn: document.getElementById("cancelPendingBtn"),
+        receiptEmpty: document.getElementById("receiptEmpty"),
+        receiptContent: document.getElementById("receiptContent"),
+        rProposalId: document.getElementById("rProposalId"),
+        rChoice: document.getElementById("rChoice"),
+        rSequence: document.getElementById("rSequence"),
+        rHash: document.getElementById("rHash"),
+        copyReceiptBtn: document.getElementById("copyReceiptBtn"),
+        goVerifyBtn: document.getElementById("goVerifyBtn"),
+        copyStatus: document.getElementById("copyStatus"),
+        charterSelect: document.getElementById("charterSelect"),
+        charterVersionSelect: document.getElementById("charterVersionSelect"),
+        refreshChartersBtn: document.getElementById("refreshChartersBtn"),
+        charterVerifyStatus: document.getElementById("charterVerifyStatus"),
+        charterBody: document.getElementById("charterBody"),
+        charterMeta: document.getElementById("charterMeta"),
+        charterDigest: document.getElementById("charterDigest"),
+        docsSourceBadge: document.getElementById("docsSourceBadge"),
+        docFullText: document.getElementById("docFullText"),
+        docExplanatoryNote: document.getElementById("docExplanatoryNote"),
+        docAttachments: document.getElementById("docAttachments"),
+        docVersions: document.getElementById("docVersions"),
+        discSourceBadge: document.getElementById("discSourceBadge"),
+        discSummary: document.getElementById("discSummary"),
+        discCountersSummary: document.getElementById("discCountersSummary"),
+        discList: document.getElementById("discList"),
+        verifyHashInput: document.getElementById("verifyHashInput"),
+        verifyReceiptBtn: document.getElementById("verifyReceiptBtn"),
+        verifyResult: document.getElementById("verifyResult"),
+        refreshAuditBtn: document.getElementById("refreshAuditBtn"),
+        snapshotsList: document.getElementById("snapshotsList"),
+        treasurySourceBadge: document.getElementById("treasurySourceBadge"),
+        treasuryList: document.getElementById("treasuryList")
+      };
+
+      let proposals = [];
+      let snapshots = [];
+      let charterSummaries = [];
+      let currentCharter = null;
+      let currentProposalId = "";
+      let selectedChoice = "YES";
+      let retryTimer = null;
+      let retrySecondsLeft = 0;
+      let inFlight = false;
+
+      function storageGet(key) {
+        try { return window.localStorage.getItem(key); } catch (_) { return null; }
+      }
+      function storageSet(key, value) {
+        try { window.localStorage.setItem(key, value); } catch (_) {}
+      }
+      function storageRemove(key) {
+        try { window.localStorage.removeItem(key); } catch (_) {}
+      }
+
+      function randomHex(byteCount) {
+        const bytes = new Uint8Array(byteCount);
+        window.crypto.getRandomValues(bytes);
+        return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      function generateUuidV4() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+          return window.crypto.randomUUID();
+        }
+        const b = new Uint8Array(16);
+        window.crypto.getRandomValues(b);
+        b[6] = (b[6] & 0x0f) | 0x40;
+        b[8] = (b[8] & 0x3f) | 0x80;
+        const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+        return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+      }
+
+      function hexToBytes(hex) {
+        const clean = hex.trim().toLowerCase();
+        if (clean.length % 2 !== 0 || !/^[0-9a-f]+$/.test(clean)) return null;
+        const out = new Uint8Array(clean.length / 2);
+        for (let i = 0; i < out.length; i++) {
+          out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+        }
+        return out;
+      }
+
+      function bytesToHex(bytes) {
+        return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      function concatNodePayload(left, right) {
+        const out = new Uint8Array(1 + left.length + right.length);
+        out[0] = 0x01;
+        out.set(left, 1);
+        out.set(right, 1 + left.length);
+        return out;
+      }
+
+      async function sha256Utf8Hex(text) {
+        if (!window.crypto || !window.crypto.subtle) return null;
+        const encoded = new TextEncoder().encode(text);
+        const digest = await window.crypto.subtle.digest("SHA-256", encoded);
+        return bytesToHex(new Uint8Array(digest));
+      }
+
+      async function verifyMerkleProofInBrowser(proof, expectedRootHex) {
+        if (!window.crypto || !window.crypto.subtle) {
+          return { ok: false, reason: "Web Crypto SHA-256 is unavailable in this browser." };
+        }
+        let current = hexToBytes(proof.leaf_hash_hex || "");
+        if (!current || current.length !== 32) {
+          return { ok: false, reason: "Invalid leaf hash format." };
+        }
+        const steps = Array.isArray(proof.siblings) ? proof.siblings : [];
+        for (const step of steps) {
+          const sibling = hexToBytes(step.hash_hex || "");
+          if (!sibling || sibling.length !== 32) {
+            return { ok: false, reason: "Invalid sibling hash in Merkle path." };
+          }
+          const payload = step.side === "left"
+            ? concatNodePayload(sibling, current)
+            : concatNodePayload(current, sibling);
+          const digest = await window.crypto.subtle.digest("SHA-256", payload);
+          current = new Uint8Array(digest);
+        }
+        const computed = bytesToHex(current);
+        const expected = (expectedRootHex || proof.merkle_root_hex || "").trim().toLowerCase();
+        if (computed !== expected) {
+          return {
+            ok: false,
+            computed,
+            expected,
+            reason: "Computed Merkle root does not match the published snapshot."
+          };
+        }
+        return { ok: true, computed, steps: steps.length };
+      }
+
+      function getOrCreateNullifier(proposalId) {
+        const key = "civicslate.nullifier." + proposalId.toLowerCase();
+        const existing = storageGet(key);
+        if (existing && existing.length >= 16) return existing;
+        const created = randomHex(32);
+        storageSet(key, created);
+        return created;
+      }
+
+      function receiptKey(proposalId) { return "civicslate.receipt." + proposalId.toLowerCase(); }
+      function pendingKey(proposalId) { return "civicslate.pending." + proposalId.toLowerCase(); }
+      function supportKey(proposalId, thesisId) { return "civicslate.support." + proposalId.toLowerCase() + "." + thesisId; }
+
+      function loadReceipt(proposalId) {
+        const raw = storageGet(receiptKey(proposalId));
+        if (!raw) return null;
+        try { return JSON.parse(raw); } catch (_) { return null; }
+      }
+      function saveReceipt(receipt) { storageSet(receiptKey(receipt.proposal_id), JSON.stringify(receipt)); }
+      function loadPending(proposalId) {
+        const raw = storageGet(pendingKey(proposalId));
+        if (!raw) return null;
+        try { return JSON.parse(raw); } catch (_) { return null; }
+      }
+      function savePending(entry) { storageSet(pendingKey(entry.proposal_id), JSON.stringify(entry)); }
+      function clearPending(proposalId) { storageRemove(pendingKey(proposalId)); }
+
+      function formatDate(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return String(iso);
+        return d.toISOString().slice(0, 16).replace("T", " ") + " UTC";
+      }
+
+      function formatDeadline(iso) {
+        return iso ? "Closes " + formatDate(iso) : "No deadline";
+      }
+
+      function formatAmountMinor(minorUnits) {
+        const n = Number(minorUnits);
+        if (!Number.isFinite(n)) return "0.00";
+        return (Math.trunc(n) / 100).toFixed(2) + " units";
+      }
+
+      function stopRetryTimer() {
+        if (retryTimer !== null) {
+          window.clearInterval(retryTimer);
+          retryTimer = null;
+        }
+        retrySecondsLeft = 0;
+      }
+
+      function showFeedback(kind, text) {
+        el.feedbackBox.className = "notice " + (kind === "ok" ? "notice-ok" : kind === "warn" ? "notice-warn" : "notice-err");
+        el.feedbackBox.textContent = text;
+        el.feedbackBox.classList.remove("hidden");
+      }
+      function hideFeedback() {
+        el.feedbackBox.classList.add("hidden");
+        el.feedbackBox.textContent = "";
+      }
+
+      function clearChildren(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function switchTab(tabId) {
+        el.tabBtns.forEach((btn) => {
+          const active = btn.dataset.tab === tabId;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        Object.keys(el.tabPanels).forEach((key) => {
+          el.tabPanels[key].classList.toggle("hidden", key !== tabId);
+        });
+        if (tabId === "docs" && charterSummaries.length === 0) {
+          loadCharters();
+        }
+        if (tabId === "audit") {
+          loadSnapshots();
+          const receipt = UUID_RE.test(currentProposalId) ? loadReceipt(currentProposalId) : null;
+          if (receipt && receipt.receipt_hash && !el.verifyHashInput.value.trim()) {
+            el.verifyHashInput.value = receipt.receipt_hash;
+          }
+        }
+      }
+
+      function renderDecisionCard(proposalId) {
+        const meta = proposals.find((p) => p.id.toLowerCase() === proposalId.toLowerCase());
+        if (meta) {
+          el.decisionTitle.textContent = meta.title;
+          el.decisionSummary.textContent = meta.summary_short;
+          el.decisionStatus.textContent = STATUS_LABELS[meta.status] || meta.status;
+          el.decisionDeadline.textContent = formatDeadline(meta.voting_end_at);
+          el.revoteHint.textContent = meta.allow_revote === false
+            ? "Revoting is disabled for this proposal (a second ballot returns HTTP 409 REVOTE_DISABLED)."
+            : "This browser generates a random demo nullifier and dummy hex proof stored in localStorage. Real ZKP and voter identity verification are not implemented.";
+          return meta;
+        }
+        if (UUID_RE.test(proposalId)) {
+          el.decisionTitle.textContent = "Proposal by manual UUID";
+          el.decisionSummary.textContent = "Not listed in the current response, but you can still submit a ballot to this ID.";
+          el.decisionStatus.textContent = "Manual ID";
+          el.decisionDeadline.textContent = proposalId;
+        } else {
+          el.decisionTitle.textContent = "Select a proposal";
+          el.decisionSummary.textContent = "The short summary appears after selecting a proposal or entering its UUID.";
+          el.decisionStatus.textContent = "None selected";
+          el.decisionDeadline.textContent = "";
+        }
+        return null;
+      }
+
+      async function renderSelectedCharterVersion() {
+        if (!currentCharter || !Array.isArray(currentCharter.versions)) return;
+        const verId = el.charterVersionSelect.value;
+        const ver = currentCharter.versions.find((v) => v.version === verId) || currentCharter.versions[currentCharter.versions.length - 1];
+        if (!ver) return;
+
+        el.charterBody.textContent = ver.body;
+        el.charterMeta.textContent =
+          "id: " + currentCharter.id +
+          " · kind: " + currentCharter.kind +
+          " · version: " + ver.version +
+          " · published: " + formatDate(ver.published_at) +
+          " · note: " + ver.change_note;
+        el.charterDigest.textContent = "sha256 (" + ver.hash_input + "): " + ver.sha256_hex;
+
+        const computed = await sha256Utf8Hex(ver.body);
+        if (!computed) {
+          el.charterVerifyStatus.className = "notice notice-warn";
+          el.charterVerifyStatus.textContent = "Web Crypto SHA-256 is unavailable; digest was not verified locally.";
+        } else if (computed === ver.sha256_hex.toLowerCase()) {
+          el.charterVerifyStatus.className = "notice notice-ok";
+          el.charterVerifyStatus.textContent = "SHA-256 verified locally in browser (" + ver.version + ").";
+        } else {
+          el.charterVerifyStatus.className = "notice notice-err";
+          el.charterVerifyStatus.textContent = "SHA-256 mismatch: computed " + computed + " != " + ver.sha256_hex;
+        }
+        el.charterVerifyStatus.classList.remove("hidden");
+      }
+
+      async function loadCharterDetail(id) {
+        if (!id) return;
+        try {
+          const resp = await fetch("/v1/documents/" + encodeURIComponent(id), { method: "GET" });
+          if (!resp.ok) return;
+          const doc = await resp.json();
+          currentCharter = doc;
+          clearChildren(el.charterVersionSelect);
+          const versions = Array.isArray(doc.versions) ? doc.versions.slice().reverse() : [];
+          versions.forEach((v) => {
+            const opt = document.createElement("option");
+            opt.value = v.version;
+            opt.textContent = "v" + v.version;
+            el.charterVersionSelect.appendChild(opt);
+          });
+          await renderSelectedCharterVersion();
+        } catch (_) {
+          el.charterBody.textContent = "Failed to load document from server.";
+        }
+      }
+
+      async function loadCharters() {
+        try {
+          const resp = await fetch("/v1/documents", { method: "GET" });
+          if (!resp.ok) return;
+          const list = await resp.json();
+          if (!Array.isArray(list)) return;
+          charterSummaries = list;
+          clearChildren(el.charterSelect);
+          list.forEach((doc) => {
+            const opt = document.createElement("option");
+            opt.value = doc.id;
+            opt.textContent = doc.title + " (v" + doc.latest_version + ")";
+            el.charterSelect.appendChild(opt);
+          });
+          if (list.length > 0) {
+            const selectedId = (currentCharter && list.some((d) => d.id === currentCharter.id))
+              ? currentCharter.id
+              : list[0].id;
+            el.charterSelect.value = selectedId;
+            await loadCharterDetail(selectedId);
+          } else {
+            el.charterBody.textContent = "No read-only documents found.";
+          }
+        } catch (_) {
+          el.charterBody.textContent = "Could not reach /v1/documents.";
+        }
+      }
+
+      function renderDocumentsTab(meta) {
+        const dp = (meta && meta.diff_payload && typeof meta.diff_payload === "object") ? meta.diff_payload : {};
+        const hasDbDocs = Boolean(dp.full_text || dp.explanatory_note || Array.isArray(dp.attachments) || Array.isArray(dp.versions));
+        el.docsSourceBadge.textContent = hasDbDocs
+          ? "Source: proposals.diff_payload"
+          : "Source: fallback demo text";
+
+        const title = meta ? meta.title : "No proposal selected";
+        const summary = meta ? meta.summary_short : "No summary available.";
+
+        el.docFullText.textContent = typeof dp.full_text === "string" && dp.full_text.trim()
+          ? dp.full_text
+          : ("Proposal: " + title + "\n\n" + summary);
+
+        el.docExplanatoryNote.textContent = typeof dp.explanatory_note === "string" && dp.explanatory_note.trim()
+          ? dp.explanatory_note
+          : "Optional explanatory text stored in proposals.diff_payload. No separate proposal document table exists yet.";
+
+        clearChildren(el.docAttachments);
+        const attachments = Array.isArray(dp.attachments) && dp.attachments.length > 0
+          ? dp.attachments
+          : [{ title: "Experiment Charter (read-only)", meta: "GET /v1/documents/experiment-charter", url: "/v1/documents/experiment-charter" }];
+        attachments.forEach((att) => {
+          const row = document.createElement("div");
+          row.className = "list-row";
+          const head = document.createElement("div");
+          head.className = "list-row-head";
+          const name = document.createElement("strong");
+          name.textContent = att.title || "Attachment";
+          head.appendChild(name);
+          if (att.url && typeof att.url === "string" && att.url.startsWith("/")) {
+            const link = document.createElement("a");
+            link.className = "link-btn";
+            link.href = att.url;
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.textContent = "Open";
+            head.appendChild(link);
+          }
+          row.appendChild(head);
+          if (att.meta) {
+            const m = document.createElement("div");
+            m.className = "hint";
+            m.style.marginTop = "0";
+            m.textContent = att.meta;
+            row.appendChild(m);
+          }
+          el.docAttachments.appendChild(row);
+        });
+
+        clearChildren(el.docVersions);
+        const versions = Array.isArray(dp.versions) && dp.versions.length > 0
+          ? dp.versions
+          : [{
+              version: "v1.0",
+              date: meta ? formatDate(meta.created_at) : "",
+              note: "No separate revision history stored for this proposal."
+            }];
+        versions.forEach((v) => {
+          const row = document.createElement("div");
+          row.className = "list-row";
+          const head = document.createElement("div");
+          head.className = "list-row-head";
+          const badge = document.createElement("span");
+          badge.className = "status-pill";
+          badge.textContent = v.version || "v1.0";
+          const dt = document.createElement("span");
+          dt.className = "hint";
+          dt.style.marginTop = "0";
+          dt.textContent = v.date || "";
+          head.appendChild(badge);
+          head.appendChild(dt);
+          const note = document.createElement("div");
+          note.style.fontSize = "0.92rem";
+          note.textContent = v.note || "";
+          row.appendChild(head);
+          row.appendChild(note);
+          el.docVersions.appendChild(row);
+        });
+      }
+
+      function renderDiscussionTab(meta) {
+        const dp = (meta && meta.diff_payload && typeof meta.diff_payload === "object") ? meta.diff_payload : {};
+        const hasDbDisc = Array.isArray(dp.arguments) && dp.arguments.length > 0;
+        el.discSourceBadge.textContent = hasDbDisc
+          ? "Source: proposals.diff_payload"
+          : "Source: local demo defaults (no discussion table)";
+
+        const items = hasDbDisc
+          ? dp.arguments
+          : [
+              { id: "pro-1", kind: "PRO", text: "In PostgreSQL mode, ballots are append-only via database trigger.", base_votes: 0 },
+              { id: "con-1", kind: "CON", text: "ZKP verification is currently a format stub, not a real proof check.", base_votes: 0 },
+              { id: "q-1", kind: "QUESTION", text: "What identity/credential layer should be integrated outside this base repo?", base_votes: 0 }
+            ];
+
+        el.discSummary.textContent = (typeof dp.discussion_summary === "string" && dp.discussion_summary.trim())
+          ? dp.discussion_summary
+          : "Placeholder discussion panel. Full deliberation storage and moderation are not implemented in this base experiment.";
+
+        let proCount = 0;
+        let conCount = 0;
+        let qCount = 0;
+        clearChildren(el.discList);
+
+        items.forEach((item, idx) => {
+          const kind = (item.kind || "QUESTION").toUpperCase();
+          if (kind === "PRO") proCount += 1;
+          else if (kind === "CON") conCount += 1;
+          else qCount += 1;
+
+          const thesisId = item.id || ("t-" + idx);
+          const sKey = supportKey(currentProposalId || "demo", thesisId);
+          const supported = storageGet(sKey) === "1";
+          const baseVotes = Number(item.base_votes || 0);
+          const totalVotes = baseVotes + (supported ? 1 : 0);
+
+          const row = document.createElement("div");
+          row.className = "list-row";
+          const head = document.createElement("div");
+          head.className = "list-row-head";
+          const pill = document.createElement("span");
+          const cfg = THESIS_LABELS[kind] || THESIS_LABELS.QUESTION;
+          pill.className = "status-pill " + cfg.cls;
+          pill.textContent = cfg.text;
+          head.appendChild(pill);
+          row.appendChild(head);
+
+          const text = document.createElement("div");
+          text.style.fontSize = "0.93rem";
+          text.textContent = item.text || "";
+          row.appendChild(text);
+
+          const foot = document.createElement("div");
+          foot.className = "thesis-foot";
+          const countEl = document.createElement("span");
+          countEl.className = "hint";
+          countEl.style.marginTop = "0";
+          countEl.textContent = "Local support count: " + totalVotes;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "support-btn" + (supported ? " supported" : "");
+          btn.textContent = supported ? "Supported" : "Support";
+          btn.addEventListener("click", () => {
+            if (storageGet(sKey) === "1") storageRemove(sKey);
+            else storageSet(sKey, "1");
+            renderDiscussionTab(meta);
+          });
+
+          foot.appendChild(countEl);
+          foot.appendChild(btn);
+          row.appendChild(foot);
+          el.discList.appendChild(row);
+        });
+
+        el.discCountersSummary.textContent = "Pro: " + proCount + " · Con: " + conCount + " · Questions: " + qCount;
+      }
+
+      function renderTreasuryTab(meta) {
+        const dp = (meta && meta.diff_payload && typeof meta.diff_payload === "object") ? meta.diff_payload : {};
+        const hasDbTreasury = Array.isArray(dp.treasury_entries) && dp.treasury_entries.length > 0;
+        el.treasurySourceBadge.textContent = hasDbTreasury
+          ? "Source: proposals.diff_payload"
+          : "Source: placeholder (no treasury table)";
+
+        const isTallied = meta && meta.status === "TALLIED";
+        const entries = hasDbTreasury
+          ? dp.treasury_entries
+          : [{
+              status: isTallied ? "Tallied" : "Pending",
+              tone: isTallied ? "ok" : "warn",
+              amount_minor_units: 0,
+              date: meta ? formatDate(meta.updated_at || meta.created_at) : "",
+              comment: "No budget execution ledger is implemented in this base experiment."
+            }];
+
+        clearChildren(el.treasuryList);
+        entries.forEach((entry) => {
+          const row = document.createElement("div");
+          row.className = "list-row";
+          const head = document.createElement("div");
+          head.className = "list-row-head";
+          const pill = document.createElement("span");
+          pill.className = "status-pill " + (entry.tone === "ok" ? "pill-ok" : "pill-warn");
+          pill.textContent = entry.status || "Pending";
+          const amount = document.createElement("strong");
+          amount.textContent = formatAmountMinor(entry.amount_minor_units || 0);
+          head.appendChild(pill);
+          head.appendChild(amount);
+          row.appendChild(head);
+
+          const comment = document.createElement("div");
+          comment.style.fontSize = "0.92rem";
+          comment.textContent = entry.comment || "";
+          row.appendChild(comment);
+
+          if (entry.date) {
+            const dt = document.createElement("div");
+            dt.className = "hint";
+            dt.style.marginTop = "4px";
+            dt.textContent = entry.date;
+            row.appendChild(dt);
+          }
+          el.treasuryList.appendChild(row);
+        });
+      }
+
+      function renderSnapshots() {
+        clearChildren(el.snapshotsList);
+        if (!snapshots.length) {
+          const empty = document.createElement("div");
+          empty.className = "hint";
+          empty.style.marginTop = "0";
+          empty.textContent = "No AuditSnapshot records available.";
+          el.snapshotsList.appendChild(empty);
+          return;
+        }
+
+        snapshots.forEach((snap) => {
+          const row = document.createElement("div");
+          row.className = "list-row";
+
+          const head = document.createElement("div");
+          head.className = "list-row-head";
+          const title = document.createElement("strong");
+          title.textContent = "Snapshot " + snap.snapshot_date;
+          const badge = document.createElement("span");
+          badge.className = "source-badge";
+          badge.textContent = (snap.status || "PUBLISHED") + " · " + snap.source;
+          head.appendChild(title);
+          head.appendChild(badge);
+          row.appendChild(head);
+
+          const line1 = document.createElement("div");
+          line1.style.fontSize = "0.86rem";
+          line1.textContent = "Ballots: " + snap.ballot_count + " · Key ID: " + snap.signer_key_id;
+          const line2 = document.createElement("div");
+          line2.className = "mono muted";
+          line2.style.marginTop = "4px";
+          line2.textContent = "merkle_root: " + snap.merkle_root_hex;
+          row.appendChild(line1);
+          row.appendChild(line2);
+
+          const art = snap.artifacts || {};
+          const links = document.createElement("div");
+          links.className = "actions";
+          links.style.marginTop = "8px";
+          if (art.card_url) {
+            const a = document.createElement("a");
+            a.className = "link-btn";
+            a.href = art.card_url;
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.textContent = "Card HTML";
+            links.appendChild(a);
+          }
+          if (art.json_url) {
+            const a = document.createElement("a");
+            a.className = "link-btn";
+            a.href = art.json_url;
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.textContent = "JSON";
+            links.appendChild(a);
+          }
+          if (art.txt_url) {
+            const a = document.createElement("a");
+            a.className = "link-btn";
+            a.href = art.txt_url;
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.textContent = "TXT";
+            links.appendChild(a);
+          }
+          if (art.qr_url) {
+            const a = document.createElement("a");
+            a.className = "link-btn";
+            a.href = art.qr_url;
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.textContent = "QR PNG";
+            links.appendChild(a);
+          }
+          if (links.childNodes.length > 0) row.appendChild(links);
+
+          if (art.qr_url) {
+            const qrWrap = document.createElement("div");
+            qrWrap.className = "qr-preview";
+            const img = document.createElement("img");
+            img.src = art.qr_url;
+            img.alt = "AuditSnapshot QR " + snap.snapshot_date;
+            qrWrap.appendChild(img);
+            row.appendChild(qrWrap);
+          }
+
+          el.snapshotsList.appendChild(row);
+        });
+      }
+
+      function renderReceiptAndButtons() {
+        const valid = UUID_RE.test(currentProposalId);
+        const meta = valid ? renderDecisionCard(currentProposalId) : renderDecisionCard("");
+        const receipt = valid ? loadReceipt(currentProposalId) : null;
+        const pending = valid ? loadPending(currentProposalId) : null;
+
+        if (receipt) {
+          el.receiptEmpty.classList.add("hidden");
+          el.receiptContent.classList.remove("hidden");
+          el.rProposalId.textContent = receipt.proposal_id;
+          el.rChoice.textContent = receipt.choice;
+          el.rSequence.textContent = "#" + String(receipt.sequence_num);
+          el.rHash.textContent = receipt.receipt_hash;
+          if (!el.verifyHashInput.value.trim()) {
+            el.verifyHashInput.value = receipt.receipt_hash;
+          }
+        } else {
+          el.receiptEmpty.classList.remove("hidden");
+          el.receiptContent.classList.add("hidden");
+        }
+
+        const revoteAllowed = !meta || meta.allow_revote !== false;
+        el.voteBtn.disabled = !valid || inFlight || Boolean(receipt);
+        el.revoteBtn.disabled = !valid || inFlight || !receipt || !revoteAllowed;
+
+        if (pending && !inFlight) {
+          el.pendingBox.classList.remove("hidden");
+          updatePendingText(pending);
+        } else if (!pending) {
+          el.pendingBox.classList.add("hidden");
+          stopRetryTimer();
+        }
+
+        renderDocumentsTab(meta);
+        renderDiscussionTab(meta);
+        renderTreasuryTab(meta);
+      }
+
+      function updatePendingText(pending) {
+        const base = "Pending ballot \"" + pending.choice + "\" (seq #" + pending.sequence_num + ") saved with the same Idempotency-Key.";
+        if (retrySecondsLeft > 0) {
+          el.pendingMessage.textContent = base + " Retrying in " + retrySecondsLeft + "s.";
+        } else if (pending.reason) {
+          el.pendingMessage.textContent = pending.reason + " " + base;
+        } else {
+          el.pendingMessage.textContent = base;
+        }
+      }
+
+      function scheduleRetry(pending, waitSec) {
+        stopRetryTimer();
+        retrySecondsLeft = Math.max(1, Math.min(120, Math.ceil(Number(waitSec) || 3)));
+        updatePendingText(pending);
+        el.pendingBox.classList.remove("hidden");
+
+        retryTimer = window.setInterval(() => {
+          retrySecondsLeft -= 1;
+          if (retrySecondsLeft <= 0) {
+            stopRetryTimer();
+            const currentPending = loadPending(pending.proposal_id);
+            if (currentPending && !inFlight && currentProposalId.toLowerCase() === pending.proposal_id.toLowerCase()) {
+              submitAttempt(currentPending);
+            }
+          } else {
+            updatePendingText(pending);
+          }
+        }, 1000);
+      }
+
+      function selectProposal(id) {
+        stopRetryTimer();
+        hideFeedback();
+        el.copyStatus.textContent = "";
+        el.verifyResult.classList.add("hidden");
+        currentProposalId = id.trim();
+        el.proposalIdInput.value = currentProposalId;
+        if (currentProposalId) storageSet("civicslate.last_proposal", currentProposalId);
+        renderReceiptAndButtons();
+      }
+
+      function friendlyErrorMessage(status, data) {
+        const code = data && (data.error || data.code);
+        switch (code) {
+          case "VOTING_CLOSED": return "Voting is closed for this proposal.";
+          case "PROPOSAL_NOT_FOUND": return "No proposal found with that UUID.";
+          case "REVOTE_DISABLED": return "Revoting is disabled for this proposal.";
+          case "STALE_SEQUENCE":
+          case "VERSION_COLLISION": return "Sequence number conflict. Refresh or retry with a higher sequence number.";
+          case "IDEMPOTENCY_CONFLICT": return "This Idempotency-Key was already used with a different payload.";
+          case "INVALID_ZKP": return "Proof check failed (in this base experiment, only hex format is checked).";
+          case "INVALID_PAYLOAD": return "Request payload was rejected.";
+          default: return status >= 500 ? "Server error (" + status + ")." : "Request failed (" + status + ").";
+        }
+      }
+
+      function activeChoiceValue() {
+        const custom = el.customChoiceInput.value.trim();
+        return custom ? custom : selectedChoice;
+      }
+
+      async function submitAttempt(entry) {
+        inFlight = true;
+        stopRetryTimer();
+        hideFeedback();
+        el.voteBtn.disabled = true;
+        el.revoteBtn.disabled = true;
+        el.retryBtn.disabled = true;
+        savePending(entry);
+
+        try {
+          const resp = await fetch("/v1/proposals/" + encodeURIComponent(entry.proposal_id) + "/ballots", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Idempotency-Key": entry.idempotency_key
+            },
+            body: JSON.stringify({
+              nullifier: entry.nullifier,
+              sequence_num: entry.sequence_num,
+              choice: entry.choice,
+              zkp_proof_hex: entry.zkp_proof_hex
+            })
+          });
+
+          const text = await resp.text();
+          let data = null;
+          try { data = text ? JSON.parse(text) : null; } catch (_) {}
+
+          if (resp.status === 200 || resp.status === 201) {
+            clearPending(entry.proposal_id);
+            const receiptHash = data && data.receipt_hash ? data.receipt_hash : "";
+            saveReceipt({
+              proposal_id: entry.proposal_id,
+              receipt_hash: receiptHash,
+              sequence_num: data && data.sequence_num ? data.sequence_num : entry.sequence_num,
+              choice: entry.choice,
+              submitted_at: data && data.submitted_at ? data.submitted_at : new Date().toISOString()
+            });
+            el.verifyHashInput.value = receiptHash;
+            showFeedback(
+              "ok",
+              resp.status === 200
+                ? "Idempotent replay: original receipt returned."
+                : "Ballot recorded. Receipt saved in localStorage."
+            );
+            return;
+          }
+
+          if (resp.status === 429) {
+            const headerRetry = parseInt(resp.headers.get("Retry-After") || "", 10);
+            const bodyRetry = data && Number(data.retry_after_sec);
+            const waitSec = Number.isFinite(headerRetry) && headerRetry > 0 ? headerRetry : (Number.isFinite(bodyRetry) && bodyRetry > 0 ? bodyRetry : 3);
+            entry.reason = "Rate limited (HTTP 429).";
+            savePending(entry);
+            inFlight = false;
+            renderReceiptAndButtons();
+            scheduleRetry(entry, waitSec);
+            return;
+          }
+
+          if (resp.status >= 500) {
+            entry.reason = "Temporary server error (" + resp.status + ").";
+            savePending(entry);
+            inFlight = false;
+            renderReceiptAndButtons();
+            scheduleRetry(entry, 5);
+            return;
+          }
+
+          clearPending(entry.proposal_id);
+          showFeedback("err", friendlyErrorMessage(resp.status, data));
+        } catch (_) {
+          entry.reason = "Network error communicating with server.";
+          savePending(entry);
+          inFlight = false;
+          renderReceiptAndButtons();
+          scheduleRetry(entry, 5);
+          return;
+        } finally {
+          inFlight = false;
+          el.retryBtn.disabled = false;
+          renderReceiptAndButtons();
+        }
+      }
+
+      function startVote(isRevote) {
+        if (!UUID_RE.test(currentProposalId)) {
+          showFeedback("err", "Enter a valid proposal UUID.");
+          return;
+        }
+        const choice = activeChoiceValue();
+        if (!choice) {
+          showFeedback("err", "Select or enter a ballot choice.");
+          return;
+        }
+        const existing = loadReceipt(currentProposalId);
+        const nextSeq = isRevote && existing ? Number(existing.sequence_num) + 1 : 1;
+        submitAttempt({
+          proposal_id: currentProposalId,
+          idempotency_key: generateUuidV4(),
+          nullifier: getOrCreateNullifier(currentProposalId),
+          sequence_num: nextSeq,
+          choice: choice,
+          zkp_proof_hex: randomHex(16),
+          reason: ""
+        });
+      }
+
+      async function loadProposals() {
+        try {
+          const resp = await fetch("/v1/proposals", { method: "GET" });
+          if (!resp.ok) return;
+          const list = await resp.json();
+          if (!Array.isArray(list)) return;
+          proposals = list;
+
+          clearChildren(el.proposalSelect);
+          if (proposals.length > 0) {
+            el.proposalSelectWrap.classList.remove("hidden");
+            proposals.forEach((p) => {
+              const opt = document.createElement("option");
+              opt.value = p.id;
+              opt.textContent = p.title + " (" + (STATUS_LABELS[p.status] || p.status) + ")";
+              el.proposalSelect.appendChild(opt);
+            });
+            const last = storageGet("civicslate.last_proposal");
+            const preferred = currentProposalId && proposals.some((p) => p.id.toLowerCase() === currentProposalId.toLowerCase())
+              ? currentProposalId
+              : (last && proposals.some((p) => p.id.toLowerCase() === last.toLowerCase()) ? last : proposals[0].id);
+            el.proposalSelect.value = preferred;
+            if (!currentProposalId) selectProposal(preferred);
+            else renderReceiptAndButtons();
+          } else {
+            el.proposalSelectWrap.classList.add("hidden");
+          }
+        } catch (_) {}
+      }
+
+      async function loadSnapshots() {
+        try {
+          const resp = await fetch("/v1/audit/snapshots", { method: "GET" });
+          if (!resp.ok) return;
+          const list = await resp.json();
+          if (Array.isArray(list)) {
+            snapshots = list;
+            renderSnapshots();
+          }
+        } catch (_) {}
+      }
+
+      async function runReceiptVerification() {
+        const hash = el.verifyHashInput.value.trim();
+        if (!hash) {
+          el.verifyResult.className = "notice notice-err";
+          el.verifyResult.textContent = "Enter a receipt_hash to verify.";
+          el.verifyResult.classList.remove("hidden");
+          return;
+        }
+        el.verifyReceiptBtn.disabled = true;
+        try {
+          const resp = await fetch("/v1/audit/receipt/" + encodeURIComponent(hash), { method: "GET" });
+          if (!resp.ok) {
+            el.verifyResult.className = "notice notice-err";
+            el.verifyResult.textContent = "Verification request failed (HTTP " + resp.status + ").";
+            el.verifyResult.classList.remove("hidden");
+            return;
+          }
+          const data = await resp.json();
+          if (!data.found) {
+            el.verifyResult.className = "notice notice-err";
+            el.verifyResult.textContent = data.note || "Receipt not found.";
+            el.verifyResult.classList.remove("hidden");
+            return;
+          }
+
+          if (data.proof && data.merkle_root_hex) {
+            const localCheck = await verifyMerkleProofInBrowser(data.proof, data.merkle_root_hex);
+            if (localCheck.ok) {
+              const matchingSnap = snapshots.find((s) => s.snapshot_date === data.snapshot_date);
+              const crossOk = matchingSnap
+                ? matchingSnap.merkle_root_hex.toLowerCase() === localCheck.computed
+                : true;
+              el.verifyResult.className = crossOk ? "notice notice-ok" : "notice notice-err";
+              el.verifyResult.textContent = crossOk
+                ? "Merkle path verified locally (" + localCheck.steps + " step(s)) against snapshot " + data.snapshot_date + ". Choice: " + data.choice + " (seq #" + data.sequence_num + ")."
+                : "Mismatch: proof root does not match the listed AuditSnapshot root.";
+            } else {
+              el.verifyResult.className = "notice notice-err";
+              el.verifyResult.textContent = "Local check failed: " + localCheck.reason;
+            }
+          } else {
+            el.verifyResult.className = "notice notice-warn";
+            el.verifyResult.textContent = "Found (seq #" + data.sequence_num + ", choice: " + data.choice + "). " + (data.note || "Pending snapshot.");
+          }
+          el.verifyResult.classList.remove("hidden");
+        } catch (_) {
+          el.verifyResult.className = "notice notice-err";
+          el.verifyResult.textContent = "Could not reach server for receipt verification.";
+          el.verifyResult.classList.remove("hidden");
+        } finally {
+          el.verifyReceiptBtn.disabled = false;
+        }
+      }
+
+      async function copyReceipt() {
+        const receipt = loadReceipt(currentProposalId);
+        if (!receipt) return;
+        const text = [
+          "CivicSlate Ballot Receipt",
+          "proposal_id: " + receipt.proposal_id,
+          "choice: " + receipt.choice,
+          "sequence_num: " + receipt.sequence_num,
+          "receipt_hash: " + receipt.receipt_hash
+        ].join("\n");
+
+        let copied = false;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          try { await navigator.clipboard.writeText(text); copied = true; } catch (_) {}
+        }
+        if (!copied) {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { copied = document.execCommand("copy"); } catch (_) {}
+          document.body.removeChild(ta);
+        }
+        el.copyStatus.textContent = copied ? "Copied." : "Copy failed.";
+      }
+
+      el.tabBtns.forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+      el.choiceBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedChoice = btn.dataset.choice || "YES";
+          el.customChoiceInput.value = "";
+          el.choiceBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      el.customChoiceInput.addEventListener("input", () => {
+        if (el.customChoiceInput.value.trim()) el.choiceBtns.forEach((b) => b.classList.remove("active"));
+        else el.choiceBtns.forEach((b) => b.classList.toggle("active", b.dataset.choice === selectedChoice));
+      });
+
+      el.proposalSelect.addEventListener("change", () => {
+        if (el.proposalSelect.value) selectProposal(el.proposalSelect.value);
+      });
+      el.refreshBtn.addEventListener("click", loadProposals);
+      el.loadManualBtn.addEventListener("click", () => {
+        const val = el.proposalIdInput.value.trim();
+        if (!UUID_RE.test(val)) {
+          showFeedback("err", "Enter a valid proposal UUID.");
+          return;
+        }
+        selectProposal(val);
+      });
+      el.proposalIdInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); el.loadManualBtn.click(); }
+      });
+
+      el.charterSelect.addEventListener("change", () => loadCharterDetail(el.charterSelect.value));
+      el.charterVersionSelect.addEventListener("change", renderSelectedCharterVersion);
+      el.refreshChartersBtn.addEventListener("click", loadCharters);
+
+      el.voteBtn.addEventListener("click", () => startVote(false));
+      el.revoteBtn.addEventListener("click", () => startVote(true));
+      el.retryBtn.addEventListener("click", () => {
+        const pending = loadPending(currentProposalId);
+        if (pending && !inFlight) submitAttempt(pending);
+      });
+      el.cancelPendingBtn.addEventListener("click", () => {
+        stopRetryTimer();
+        clearPending(currentProposalId);
+        renderReceiptAndButtons();
+      });
+      el.copyReceiptBtn.addEventListener("click", copyReceipt);
+      el.goVerifyBtn.addEventListener("click", () => {
+        const receipt = loadReceipt(currentProposalId);
+        if (receipt && receipt.receipt_hash) el.verifyHashInput.value = receipt.receipt_hash;
+        switchTab("audit");
+        if (el.verifyHashInput.value.trim()) runReceiptVerification();
+      });
+      el.verifyReceiptBtn.addEventListener("click", runReceiptVerification);
+      el.refreshAuditBtn.addEventListener("click", loadSnapshots);
+
+      const savedProposal = storageGet("civicslate.last_proposal");
+      if (savedProposal && UUID_RE.test(savedProposal)) {
+        currentProposalId = savedProposal;
+        el.proposalIdInput.value = savedProposal;
+      }
+      renderReceiptAndButtons();
+      loadProposals();
+      loadCharters();
+      loadSnapshots();
+    })();
+  </script>
+</body>
+</html>
